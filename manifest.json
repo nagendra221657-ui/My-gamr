@@ -1,0 +1,12 @@
+{
+  "name": "Chhalang Billi",
+  "short_name": "Billi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff3d6",
+  "theme_color": "#74c0fc",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
