@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chhalang Billi</title>
+<style>
+body{margin:0;background:#fff3d6;color:#2b2350;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+canvas{width:min(100%,720px);aspect-ratio:2/1;touch-action:manipulation;border-radius:12px}
+p{padding:0 12px}
+</style>
+</head>
+<body>
+<h1>Chhalang Billi</h1>
+<canvas id="c" width="600" height="300"></canvas>
+<p>Koodne ke liye tap karein ya Space dabayein. Do baar dabane par double jump.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),G=250;
+let y,vy,jumps,obs,score,speed,state='ready',next,t=0,best=0,last=0;
+try{best=+localStorage.getItem('billiBest')||0}catch(e){}
+function reset(){y=G;vy=0;jumps=0;obs=[];score=0;speed=260;next=1}
+function jump(){if(state!=='play'){reset();state='play';return}if(jumps<2){vy=-520;jumps++}}
+c.onpointerdown=jump;
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)jump()}});
+function oval(a,b,rx,ry,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}
+function line(p,col,w){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);x.quadraticCurveTo(p[2],p[3],p[4],p[5]);x.stroke()}
+function cat(){const o='#f08c2e',air=y<G,s=air?.8:Math.sin(t*18);
+line([62,y-30,35,y-35,40,y-62+Math.sin(t*6)*8],o,8);
+[[68,1],[82,-1],[104,1],[114,-1]].forEach(([a,d])=>line([a,y-22,a,y-10,a+s*d*11,y-(air?8:2)],o,7));
+oval(90,y-28,32,18,o);oval(122,y-46,18,16,o);
+x.fillStyle=o;x.beginPath();x.moveTo(108,y-54);x.lineTo(110,y-74);x.lineTo(122,y-60);x.lineTo(136,y-72);x.lineTo(137,y-52);x.fill();
+oval(128,y-48,3,state==='over'?1:4,'#222');oval(139,y-42,3,2,'#d6336c')}
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;
+if(state==='play'){t+=dt;speed+=8*dt;score+=dt*10;vy+=1500*dt;y+=vy*dt;if(y>=G){y=G;vy=0;jumps=0}
+next-=dt;if(next<0){obs.push({x:620,h:30+Math.random()*30});next=1+Math.random()*.8}
+obs.forEach(o=>o.x-=speed*dt);obs=obs.filter(o=>o.x>-40);
+if(obs.some(o=>o.x<132&&o.x+22>68&&y>G-o.h)){state='over';if(score>best){best=score|0;try{localStorage.setItem('billiBest',best)}catch(e){}}}}
+const g=x.createLinearGradient(0,0,0,G);g.addColorStop(0,'#74c0fc');g.addColorStop(1,'#e7f5ff');x.fillStyle=g;x.fillRect(0,0,600,300);
+oval(520,55,28,28,'#ffd43b');
+for(let i=0;i<4;i++){const a=700-(t*30+i*200)%800;oval(a,60+i%2*35,32,14,'#fff');oval(a+22,54+i%2*35,22,16,'#fff')}
+for(let i=0;i<5;i++)oval(800-(t*80+i*180)%900,G+10,110,70+i%3*15,'#8ce99a');
+x.fillStyle='#a9714b';x.fillRect(0,G,600,50);
+x.fillStyle='#7a4e31';for(let i=0;i<12;i++)x.fillRect(600-(t*speed+i*55)%660,G+18,20,5);
+obs.forEach(o=>{x.fillStyle='#c2551f';x.fillRect(o.x,G-12,22,12);oval(o.x+11,G-12-(o.h-12)/2,9,(o.h-12)/2+3,'#2b8a3e')});
+cat();
+x.fillStyle='#2b2350';x.font='bold 20px system-ui';x.textAlign='left';x.fillText('Score '+(score|0)+'   Best '+best,14,28);
+if(state!=='play'){x.textAlign='center';x.font='bold 30px system-ui';x.fillText(state==='over'?'Game over! Tap karein':'Tap karke shuru karein',300,130)}
+requestAnimationFrame(frame)}
+reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
